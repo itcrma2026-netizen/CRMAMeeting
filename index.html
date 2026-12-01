@@ -66,6 +66,7 @@
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3 mb-4"><label class="text-xs">วันที่<input type="date" id="image-date" class="mt-1 w-full border rounded-lg p-2 text-sm" onchange="renderImagePreview()"></label><label class="text-xs lg:col-span-2">หัวข้อ<input type="text" id="image-title" value="ตารางการใช้ห้องประชุม รพ.รร.จปร." class="mt-1 w-full border rounded-lg p-2 text-sm" oninput="renderImagePreview()"></label><div class="flex flex-col justify-end gap-1 text-xs"><label><input type="checkbox" id="image-show-booker" checked onchange="renderImagePreview()"> แสดงชื่อผู้จอง</label><label><input type="checkbox" id="image-show-phone" onchange="renderImagePreview()"> แสดงเบอร์โทร</label><label><input type="checkbox" id="image-show-booking-time" checked onchange="renderImagePreview()"> แสดงเวลาที่ทำการจอง</label></div></div>
     <div class="overflow-auto bg-gray-100 p-3 rounded-xl"><div id="image-card" class="mx-auto bg-white w-[800px] min-h-[700px] p-10 shadow-sm"></div></div>
   </div>
+  <div class="bg-white rounded-2xl p-4 md:p-5 shadow"><div class="flex flex-wrap justify-between items-center gap-3 mb-3"><div><h3 class="font-bold text-lg text-blue-800">🕘 ประวัติการแก้ไขและยกเลิก</h3><p class="text-xs text-gray-500">เลือกวันที่ประชุม หรือเว้นว่างเพื่อแสดงทั้งหมด</p></div><input id="admin-history-date" type="date" onchange="renderChangeHistory()" class="border rounded-lg p-2 text-sm"></div><div id="admin-history-list" class="space-y-2 max-h-[650px] overflow-y-auto scrollbar-thin"></div></div>
 </div></section>
 </main>
 
@@ -85,7 +86,7 @@
     <div class="flex-1 overflow-y-auto px-4 sm:px-6 py-4 scrollbar-thin space-y-5">
       <section>
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-3">
-          <div><h4 class="font-bold text-base sm:text-lg text-slate-800">🗓️ รายการจองของวันที่เลือก</h4><p class="text-[11px] sm:text-xs text-gray-500 mt-0.5">ข้อมูลอัปเดตแบบ Real-time • กดแก้ไขหรือยกเลิกได้โดยยืนยัน PIN 4 หลักของรายการนั้น • แอดมินไม่ต้องใช้ PIN</p></div>
+          <div><h4 class="font-bold text-base sm:text-lg text-slate-800">🗓️ รายการจองของวันที่เลือก</h4><p class="text-[11px] sm:text-xs text-gray-500 mt-0.5">ข้อมูลอัปเดตแบบ Real-time • ผู้จองเดิมยืนยัน PIN และแก้ไข/ยกเลิกก่อนประชุมอย่างน้อย 120 นาที • แอดมินจัดการกรณีเร่งด่วนได้</p></div>
           <button id="btn-date-export" onclick="exportSelectedDateBookings()" class="hidden bg-emerald-600 text-white text-xs font-semibold px-3 py-2 rounded-lg">📥 ดาวน์โหลด CSV วันนี้</button>
         </div>
         <div id="date-detail-bookings" class="space-y-2"></div>
@@ -123,33 +124,21 @@
 <div><label class="text-sm font-medium block">🔐 PIN 4 หลักสำหรับยืนยันการแก้ไข / ยกเลิก</label><input id="form-pin" type="password" required maxlength="4" inputmode="numeric" pattern="[0-9]{4}" class="w-36 border rounded-lg px-3 py-2 text-sm mt-1 text-center font-bold tracking-widest bg-amber-50 border-amber-300" placeholder="0000"><p class="text-[11px] text-gray-500 mt-1">PIN เก็บแบบแฮช ใช้ยืนยันเมื่อต้องการแก้ไขหรือยกเลิกรายการของคุณ และผู้ใช้อื่นอ่านไม่ได้</p></div>
 <div class="flex gap-2 pt-3"><button id="submit-btn" type="submit" class="flex-1 py-2.5 rounded-lg font-semibold text-sm bg-amber-400">✅ ยืนยันการจอง</button><button type="button" onclick="closeModal()" class="flex-1 py-2.5 rounded-lg border text-sm">ยกเลิก</button></div></form></div></div>
 
-<!-- Edit meeting time modal -->
+<!-- Edit booking modal: date and private identity are intentionally unchanged -->
 <div id="edit-time-modal" class="fixed inset-0 modal-overlay z-[80] flex items-center justify-center hidden p-3">
-  <div class="bg-white rounded-2xl p-5 md:p-6 w-full max-w-[480px] shadow-2xl">
-    <div class="flex items-start justify-between gap-3 mb-4">
-      <div>
-        <h3 class="font-bold text-lg text-blue-800">✏️ แก้ไขเวลาประชุม</h3>
-        <p id="edit-time-detail" class="text-xs text-gray-500 mt-1"></p>
-      </div>
-      <button type="button" onclick="closeEditTimeModal()" class="w-9 h-9 rounded-full hover:bg-gray-100 text-xl">✕</button>
-    </div>
+  <div class="bg-white rounded-2xl p-5 md:p-6 w-full max-w-[620px] max-h-[94vh] overflow-y-auto scrollbar-thin shadow-2xl">
+    <div class="flex items-start justify-between gap-3 mb-4"><div><h3 class="font-bold text-xl text-green-800">✏️ แก้ไขการจอง</h3><p id="edit-time-detail" class="text-xs text-gray-500 mt-1"></p></div><button type="button" onclick="closeEditTimeModal()" class="w-9 h-9 rounded-full hover:bg-gray-100 text-xl">✕</button></div>
     <form id="edit-time-form" class="space-y-4">
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-        <label class="text-sm font-medium">เวลาเริ่ม
-          <select id="edit-start-time" class="mt-1 w-full border rounded-lg px-3 py-2.5 bg-white"></select>
-        </label>
-        <label class="text-sm font-medium">เวลาสิ้นสุด
-          <select id="edit-end-time" class="mt-1 w-full border rounded-lg px-3 py-2.5 bg-white"></select>
-        </label>
-      </div>
-      <p id="edit-time-error" class="hidden text-xs text-red-600 font-medium">⚠️ เวลาสิ้นสุดต้องมากกว่าเวลาเริ่มต้น</p>
-      <div class="rounded-xl bg-amber-50 border border-amber-200 p-3 text-xs text-amber-900">
-        ระบบจะตรวจสอบห้องและอุปกรณ์ส่วนกลางอีกครั้งก่อนบันทึก เพื่อป้องกันเวลาชนกับรายการอื่น
-      </div>
-      <div class="flex gap-2 pt-1">
-        <button id="edit-time-submit" type="submit" class="flex-1 bg-blue-600 text-white font-semibold py-2.5 rounded-lg text-sm">💾 บันทึกเวลาใหม่</button>
-        <button type="button" onclick="closeEditTimeModal()" class="flex-1 border py-2.5 rounded-lg text-sm">ยกเลิก</button>
-      </div>
+      <p id="edit-original" class="text-xs p-3 rounded-xl bg-gray-50 border"></p>
+      <label class="block text-sm font-medium">ห้องประชุม<select id="edit-room" required class="mt-1 w-full border rounded-lg px-3 py-2 bg-white"></select></label>
+      <p class="text-xs text-green-800 bg-green-50 p-2 rounded-lg">📌 อุปกรณ์ประจำห้อง: <span id="edit-fixed"></span></p>
+      <div class="grid grid-cols-2 gap-3"><label class="text-sm font-medium">เวลาเริ่ม<select id="edit-start-time" required class="mt-1 w-full border rounded-lg px-3 py-2 bg-white"></select></label><label class="text-sm font-medium">เวลาสิ้นสุด<select id="edit-end-time" required class="mt-1 w-full border rounded-lg px-3 py-2 bg-white"></select></label></div>
+      <div><div class="text-sm font-semibold mb-2">📦 อุปกรณ์ส่วนกลางเพิ่มเติม</div><div id="edit-inventory" class="space-y-1"></div></div>
+      <label class="block text-sm font-medium">เหตุผลในการแก้ไข <span class="text-red-600">*</span><textarea id="edit-reason" required maxlength="500" rows="3" class="mt-1 w-full border rounded-lg p-2" placeholder="เช่น เปลี่ยนห้องเพื่อรองรับจำนวนผู้เข้าประชุม"></textarea></label>
+      <p class="text-[11px] text-gray-500">เหตุผลถูกเก็บในประวัติที่จำกัดสิทธิ์เฉพาะผู้จองเดิมและแอดมิน ห้ามระบุข้อมูลส่วนบุคคลหรือข้อมูลผู้ป่วย</p>
+      <p id="edit-time-error" class="hidden text-xs text-red-600 font-semibold" role="alert"></p>
+      <p id="edit-policy" class="rounded-xl bg-amber-50 border border-amber-200 p-3 text-xs text-amber-900"></p>
+      <div class="flex gap-2"><button id="edit-time-submit" type="submit" class="flex-1 bg-green-700 disabled:opacity-50 text-white font-semibold py-2.5 rounded-lg text-sm">💾 บันทึกการเปลี่ยนแปลง</button><button type="button" onclick="closeEditTimeModal()" class="flex-1 border py-2.5 rounded-lg text-sm">ปิด</button></div>
     </form>
   </div>
 </div>
@@ -197,7 +186,7 @@ const SHARED_INVENTORY=[{id:"wireless_mic",name:"ไมค์ลอย",total:1}
 const ROOM_COLORS={"ห้องประชุม VIP ชั้น 1":{bg:"#FFFF33",text:"#1a1a1a",timeText:"#715a00"},"ห้องประชุม 1 ชั้น 2":{bg:"#FF99CC",text:"#1a1a1a",timeText:"#991f5c"},"ห้องประชุม 2 ชั้น 2":{bg:"#339966",text:"#fff",timeText:"#d1fae5"},"ห้องประชุม 3 ชั้น 3":{bg:"#FFA500",text:"#fff",timeText:"#7c2d12"},"ห้องประชุมชั้น 6":{bg:"#DDA0DD",text:"#1a1a1a",timeText:"#581c58"}};
 
 firebase.initializeApp(FIREBASE_CONFIG);const firestoreDb=firebase.firestore(),auth=firebase.auth();
-let allBookings=[],selectedDate=new Date(),calMonth=new Date(selectedDate.getFullYear(),selectedDate.getMonth(),1),selectedRoom=null,currentUser=null,isAdmin=false,roomChartInstance=null,adminPrivateMap={},unsubscribePrivate=null,firstBookingSnapshotLoaded=false,editTimeTargetIds=[];
+let allBookings=[],selectedDate=new Date(),calMonth=new Date(selectedDate.getFullYear(),selectedDate.getMonth(),1),selectedRoom=null,currentUser=null,isAdmin=false,roomChartInstance=null,adminPrivateMap={},unsubscribePrivate=null,firstBookingSnapshotLoaded=false;
 
 function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[c]))}
 function getDateStr(d){return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`}
@@ -218,23 +207,24 @@ function borrowedText(q){return Object.entries(q||{}).map(([id,n])=>{const i=SHA
 
 async function ensureAnonymousAuth(){await auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);if(!auth.currentUser)await auth.signInAnonymously()}
 async function verifyAdminAccess(){await firestoreDb.collection("bookingPrivate_v2").limit(1).get();return true}
-auth.onAuthStateChanged(async user=>{currentUser=user;let newAdmin=false;if(user&&!user.isAnonymous){try{await verifyAdminAccess();newAdmin=true}catch(err){console.warn("บัญชีนี้ไม่มีสิทธิ์ Admin",err);await auth.signOut();await auth.signInAnonymously();return}}isAdmin=newAdmin;updateAdminUI();if(isAdmin)subscribeAdminPrivate();else{if(unsubscribePrivate)unsubscribePrivate();unsubscribePrivate=null;adminPrivateMap={}}if(isDateDetailOpen())renderDateDetail();renderAdminNotifications();renderImagePreview()});
+auth.onAuthStateChanged(async user=>{currentUser=user;let newAdmin=false;if(user&&!user.isAnonymous){try{await verifyAdminAccess();newAdmin=true}catch(err){console.warn("บัญชีนี้ไม่มีสิทธิ์ Admin",err);await auth.signOut();await auth.signInAnonymously();return}}isAdmin=newAdmin;updateAdminUI();if(isAdmin){subscribeAdminPrivate();subscribeChangeHistory()}else{clearChangeHistory();if(unsubscribePrivate)unsubscribePrivate();unsubscribePrivate=null;adminPrivateMap={}}if(isDateDetailOpen())renderDateDetail();renderAdminNotifications();renderImagePreview();renderChangeHistory()});
 
 function openAdminLogin(){if(isAdmin){if(confirm("ต้องการออกจากระบบผู้ดูแลใช่หรือไม่?")){auth.signOut().then(()=>auth.signInAnonymously());showPage("home")}return}document.getElementById("admin-login-error").classList.add("hidden");document.getElementById("admin-login-modal").classList.remove("hidden")}
 function closeAdminLogin(){document.getElementById("admin-login-modal").classList.add("hidden")}
-document.getElementById("admin-login-form").addEventListener("submit",async e=>{e.preventDefault();const email=document.getElementById("admin-email").value.trim(),password=document.getElementById("admin-password").value,err=document.getElementById("admin-login-error"),btn=document.getElementById("admin-login-submit");err.classList.add("hidden");btn.disabled=true;btn.textContent="กำลังตรวจสอบ...";try{if(auth.currentUser)await auth.signOut();await auth.signInWithEmailAndPassword(email,password);await verifyAdminAccess();closeAdminLogin();showPage("admin")}catch(error){console.error(error);err.textContent="เข้าสู่ระบบไม่สำเร็จ หรือบัญชีนี้ไม่มีสิทธิ์ผู้ดูแล";err.classList.remove("hidden");try{if(auth.currentUser)await auth.signOut();await auth.signInAnonymously()}catch(_){}}finally{btn.disabled=false;btn.textContent="เข้าสู่ระบบ"}});
+document.getElementById("admin-login-form").addEventListener("submit",async e=>{e.preventDefault();const email=document.getElementById("admin-email").value.trim(),password=document.getElementById("admin-password").value,err=document.getElementById("admin-login-error"),btn=document.getElementById("admin-login-submit");err.classList.add("hidden");btn.disabled=true;btn.textContent="กำลังตรวจสอบ...";try{if(auth.currentUser)await auth.signOut();await auth.signInWithEmailAndPassword(email,password);await verifyAdminAccess();isAdmin=true;updateAdminUI();closeAdminLogin();showPage("admin")}catch(error){console.error(error);err.textContent="เข้าสู่ระบบไม่สำเร็จ หรือบัญชีนี้ไม่มีสิทธิ์ผู้ดูแล";err.classList.remove("hidden");try{if(auth.currentUser)await auth.signOut();await auth.signInAnonymously()}catch(_){}}finally{btn.disabled=false;btn.textContent="เข้าสู่ระบบ"}});
 function updateAdminUI(){const btn=document.getElementById("btn-admin-toggle"),banner=document.getElementById("admin-banner"),tab=document.getElementById("tab-admin"),dateExport=document.getElementById("btn-date-export"),statsExport=document.getElementById("btn-export-stats");btn.textContent=isAdmin?"👑 ออกจากระบบแอดมิน":"🔒 เข้าสู่ระบบแอดมิน";tab.classList.toggle("hidden",!isAdmin);banner.classList.toggle("hidden",!isAdmin);if(dateExport)dateExport.classList.toggle("hidden",!isAdmin);if(statsExport)statsExport.classList.toggle("hidden",!isAdmin);if(!isAdmin&&!document.getElementById("page-admin").classList.contains("hidden"))showPage("home")}
 
 function subscribeBookings(){return firestoreDb.collection("bookings_v2").onSnapshot(snapshot=>{allBookings=[];snapshot.forEach(doc=>allBookings.push({...doc.data(),__backendId:doc.id}));refreshAll();if(!firstBookingSnapshotLoaded){firstBookingSnapshotLoaded=true;setTimeout(()=>showTodaySummary(false),250)}},error=>{console.error(error);alert("⚠️ โหลดข้อมูลการจองไม่สำเร็จ กรุณาตรวจสอบ Firebase Authentication และ Firestore Rules")})}
-function subscribeAdminPrivate(){if(unsubscribePrivate)unsubscribePrivate();unsubscribePrivate=firestoreDb.collection("bookingPrivate_v2").onSnapshot(snapshot=>{adminPrivateMap={};snapshot.forEach(doc=>adminPrivateMap[doc.id]=doc.data());if(isDateDetailOpen())renderDateDetail();renderAdminNotifications();renderImagePreview()},err=>console.error("Private subscription error",err))}
+function subscribeAdminPrivate(){if(unsubscribePrivate)unsubscribePrivate();unsubscribePrivate=firestoreDb.collection("bookingPrivate_v2").onSnapshot(snapshot=>{adminPrivateMap={};snapshot.forEach(doc=>adminPrivateMap[doc.id]=doc.data());if(isDateDetailOpen())renderDateDetail();renderAdminNotifications();renderImagePreview();renderChangeHistory()},err=>console.error("Private subscription error",err))}
 
 function populateTimes(){const s=document.getElementById("date-start-time"),e=document.getElementById("date-end-time");s.innerHTML="";e.innerHTML="";for(let m=timeToMinutes(WORK_START);m<=timeToMinutes(WORK_END);m+=30){const t=minutesToTime(m);s.insertAdjacentHTML("beforeend",`<option value="${t}">${t}</option>`);e.insertAdjacentHTML("beforeend",`<option value="${t}">${t}</option>`)}s.value="09:00";e.value="10:00";s.onchange=e.onchange=handleTimeChange}
-function populateEditTimes(){const s=document.getElementById("edit-start-time"),e=document.getElementById("edit-end-time");s.innerHTML="";e.innerHTML="";for(let m=timeToMinutes(WORK_START);m<=timeToMinutes(WORK_END);m+=30){const t=minutesToTime(m);s.insertAdjacentHTML("beforeend",`<option value="${t}">${t}</option>`);e.insertAdjacentHTML("beforeend",`<option value="${t}">${t}</option>`)}const validate=()=>document.getElementById("edit-time-error").classList.toggle("hidden",s.value<e.value);s.onchange=e.onchange=validate}
+function populateEditTimes(){const s=document.getElementById("edit-start-time"),e=document.getElementById("edit-end-time");s.innerHTML="";e.innerHTML="";for(let m=timeToMinutes(WORK_START);m<=timeToMinutes(WORK_END);m+=30){const t=minutesToTime(m);s.insertAdjacentHTML("beforeend",`<option value="${t}">${t}</option>`);e.insertAdjacentHTML("beforeend",`<option value="${t}">${t}</option>`)}s.onchange=e.onchange=renderEditAvailability}
 function initStatsDates(){const n=new Date();document.getElementById("stats-start-date").value=getDateStr(new Date(n.getFullYear(),n.getMonth(),1));document.getElementById("stats-end-date").value=getDateStr(new Date(n.getFullYear(),n.getMonth()+1,0))}
 async function init(){populateTimes();populateEditTimes();initStatsDates();const t=getDateStr(new Date());document.getElementById("image-date").value=t;try{await ensureAnonymousAuth();subscribeBookings()}catch(err){console.error(err);alert("⚠️ ไม่สามารถเชื่อมต่อ Firebase Authentication ได้")}if(typeof lucide!=="undefined")lucide.createIcons()}
 window.addEventListener("load",init);
+setInterval(()=>{if(isDateDetailOpen())renderDateDetail();if(maintenance&&!maintenanceBusy)renderEditAvailability();if(!document.getElementById("today-summary-modal").classList.contains("hidden"))renderTodaySummary()},30000);
 
-function showPage(page){if(page==="admin"&&!isAdmin){openAdminLogin();return}["home","stats","admin"].forEach(p=>{const sec=document.getElementById("page-"+p),tab=document.getElementById("tab-"+p);if(sec)sec.classList.toggle("hidden",p!==page);if(tab){tab.classList.toggle("tab-active",p===page);if(p!=="admin")tab.classList.toggle("bg-white/90",p!==page)}});if(page==="stats")renderStats();if(page==="admin"){renderAdminNotifications();renderImagePreview()}}
+function showPage(page){if(page==="admin"&&!isAdmin){openAdminLogin();return}["home","stats","admin"].forEach(p=>{const sec=document.getElementById("page-"+p),tab=document.getElementById("tab-"+p);if(sec)sec.classList.toggle("hidden",p!==page);if(tab){tab.classList.toggle("tab-active",p===page);if(p!=="admin")tab.classList.toggle("bg-white/90",p!==page)}});if(page==="stats")renderStats();if(page==="admin"){renderAdminNotifications();renderImagePreview();renderChangeHistory()}}
 function changeMonth(dir){calMonth.setDate(1);calMonth.setMonth(calMonth.getMonth()+dir);renderCalendar()}
 function selectDate(str){selectedDate=parseLocalDate(str);renderCalendar();openDateDetail()}
 function handleTimeChange(){const s=document.getElementById("date-start-time").value,e=document.getElementById("date-end-time").value;document.getElementById("date-time-error").classList.toggle("hidden",s<e);renderDateRooms();if(!document.getElementById("booking-modal").classList.contains("hidden"))renderInventoryControls()}
@@ -248,7 +238,7 @@ function renderDateDetail(){
   document.getElementById("date-detail-date").textContent=`ประจำวันที่ ${thaiDate(ds)}`;
   document.getElementById("date-detail-stats").innerHTML=`<div class="rounded-xl bg-blue-50 border border-blue-100 p-2.5 text-center"><div class="text-xl sm:text-2xl font-bold text-blue-700">${bookings.length}</div><div class="text-[10px] sm:text-xs text-gray-600">รายการจอง</div></div><div class="rounded-xl bg-amber-50 border border-amber-100 p-2.5 text-center"><div class="text-xl sm:text-2xl font-bold text-amber-700">${roomsUsed}</div><div class="text-[10px] sm:text-xs text-gray-600">ห้องที่ถูกใช้</div></div><div class="rounded-xl bg-green-50 border border-green-100 p-2.5 text-center"><div class="text-xl sm:text-2xl font-bold text-green-700">${freeRooms}</div><div class="text-[10px] sm:text-xs text-gray-600">ว่างทั้งวัน</div></div>`;
   const list=document.getElementById("date-detail-bookings"),empty=document.getElementById("date-detail-empty");
-  if(!bookings.length){list.innerHTML="";empty.classList.remove("hidden")}else{empty.classList.add("hidden");list.innerHTML=bookings.map((b,i)=>{const p=isAdmin?adminPrivateMap[b.__backendId]:null,owner=bookingOwner(b),contact=isAdmin&&p?`<div class="text-xs text-slate-600 mt-1">👤 <strong>${esc(p.booker_name||"—")}</strong>${p.phone?` • 📞 ${esc(p.phone)}`:""}</div>`:owner?`<div class="text-xs text-blue-700 font-semibold mt-1">👤 รายการของคุณ</div>`:"";const edit=`<button onclick="openEditTime('${b.__backendId}')" class="bg-blue-100 text-blue-800 text-xs px-3 py-2 rounded-lg font-semibold">${isAdmin?"✏️ แก้ไขเวลา":"🔐 แก้ไขเวลา"}</button>`;const cancel=`<button onclick="cancelBooking('${b.__backendId}')" class="${isAdmin?"bg-amber-400 text-neutral-900":"bg-red-100 text-red-700"} text-xs px-3 py-2 rounded-lg font-semibold">${isAdmin?"👑 ยกเลิก":"🔐 ยกเลิกการจอง"}</button>`;return `<div class="border rounded-xl p-3 sm:p-4 bg-white"><div class="flex flex-col md:flex-row md:items-start md:justify-between gap-3"><div class="min-w-0 flex-1"><div class="flex flex-wrap items-center gap-2"><span class="font-bold text-base text-slate-900">${esc(b.start_time)}–${esc(b.end_time)}</span><span class="text-[10px] text-gray-400">รายการที่ ${i+1}</span>${b.group_size>1?`<span class="text-[10px] bg-blue-50 text-blue-700 border border-blue-100 rounded-full px-2 py-0.5">ต่อเนื่อง ${b.group_size} วัน</span>`:""}</div><div class="font-bold text-green-900 mt-1">🏢 ${esc(b.room_name)}</div><div class="text-sm text-gray-700 mt-1"><span class="text-gray-500">เรื่อง:</span> ${esc(b.purpose||"—")}</div>${b.equipment?`<div class="text-xs text-indigo-600 mt-1">📦 ${esc(b.equipment)}</div>`:""}${contact}${(isAdmin||owner)?`<div class="text-[11px] text-slate-500 mt-1">🕘 จองเมื่อ: ${esc(formatBookingCreatedAt(b.created_at,b.legacy_import))}</div>`:""}</div><div class="flex flex-wrap gap-2 shrink-0">${edit}${cancel}</div></div></div>`}).join("")}
+  if(!bookings.length){list.innerHTML="";empty.classList.remove("hidden")}else{empty.classList.add("hidden");list.innerHTML=bookings.map((b,i)=>{const p=isAdmin?adminPrivateMap[b.__backendId]:null,owner=bookingOwner(b),contact=isAdmin&&p?`<div class="text-xs text-slate-600 mt-1">👤 <strong>${esc(p.booker_name||"—")}</strong>${p.phone?` • 📞 ${esc(p.phone)}`:""}</div>`:owner?`<div class="text-xs text-blue-700 font-semibold mt-1">👤 รายการของคุณ</div>`:"";const permitted=isAdmin||(owner&&canChangeBooking(b));const disabledHint=!owner&&!isAdmin?"เฉพาะผู้จองเดิม":"เกินกำหนด 120 นาที";const edit=`<button ${permitted?"":"disabled"} onclick="openEditTime('${b.__backendId}')" class="bg-blue-100 text-blue-800 text-xs px-3 py-2 rounded-lg font-semibold disabled:opacity-50 disabled:cursor-not-allowed">${isAdmin?"✏️ แก้ไขการจอง":"🔐 แก้ไขการจอง"}</button>`;const cancel=`<button ${permitted?"":"disabled"} onclick="cancelBooking('${b.__backendId}')" class="${isAdmin?"bg-amber-400 text-neutral-900":"bg-red-100 text-red-700"} text-xs px-3 py-2 rounded-lg font-semibold disabled:opacity-50 disabled:cursor-not-allowed">${isAdmin?"👑 ยกเลิก":"🔐 ยกเลิกการจอง"}</button>`;return `<div class="border rounded-xl p-3 sm:p-4 bg-white"><div class="flex flex-col md:flex-row md:items-start md:justify-between gap-3"><div class="min-w-0 flex-1"><div class="flex flex-wrap items-center gap-2"><span class="font-bold text-base text-slate-900">${esc(b.start_time)}–${esc(b.end_time)}</span><span class="text-[10px] text-gray-400">รายการที่ ${i+1}</span>${b.group_size>1?`<span class="text-[10px] bg-blue-50 text-blue-700 border border-blue-100 rounded-full px-2 py-0.5">ต่อเนื่อง ${b.group_size} วัน</span>`:""}</div><div class="font-bold text-green-900 mt-1">🏢 ${esc(b.room_name)}</div><div class="text-sm text-gray-700 mt-1"><span class="text-gray-500">เรื่อง:</span> ${esc(b.purpose||"—")}</div>${b.equipment?`<div class="text-xs text-indigo-600 mt-1">📦 ${esc(b.equipment)}</div>`:""}${contact}${(isAdmin||owner)?`<div class="text-[11px] text-slate-500 mt-1">🕘 จองเมื่อ: ${esc(formatBookingCreatedAt(b.created_at,b.legacy_import))}</div>`:""}</div><div class="flex flex-wrap gap-2 shrink-0">${edit}${cancel}${!permitted?`<span class="w-full text-[10px] text-gray-500">${disabledHint} • ติดต่อเจ้าหน้าที่</span>`:!isAdmin?`<span class="w-full text-[10px] text-green-700">แก้ไข/ยกเลิกได้ถึง ${esc(deadlineLabel(b))}</span>`:""}</div></div></div>`}).join("")}
   const exportBtn=document.getElementById("btn-date-export");if(exportBtn)exportBtn.classList.toggle("hidden",!isAdmin);
   document.getElementById("date-booking-section").classList.toggle("hidden",past);document.getElementById("date-past-note").classList.toggle("hidden",!past);if(!past)renderDateRooms();
 }
@@ -283,7 +273,7 @@ function renderTodayByRoom(ds,bookings){
 function closeTodaySummary(){document.getElementById("today-summary-modal").classList.add("hidden")}
 function chooseRoomFromToday(room,st,et){selectedDate=new Date();calMonth=new Date(selectedDate.getFullYear(),selectedDate.getMonth(),1);document.getElementById("date-start-time").value=st;document.getElementById("date-end-time").value=minutesToTime(Math.min(timeToMinutes(st)+60,timeToMinutes(et)));closeTodaySummary();showPage("home");renderCalendar();setTimeout(()=>openBooking(room),120)}
 
-function usedInventoryQty(ds,st,et,itemId){return allBookings.filter(b=>b.status==="active"&&b.date===ds&&isOverlap(st,et,b.start_time,b.end_time)).reduce((sum,b)=>sum+Number((b.borrowed_quantities||{})[itemId]||0),0)}
+function usedInventoryQty(ds,st,et,itemId){return peakInventory(allBookings.filter(b=>b.status==="active"&&b.date===ds).map(b=>({start_time:b.start_time,end_time:b.end_time,qty:Number((b.borrowed_quantities||{})[itemId]||0)})),st,et)}
 function renderInventoryControls(){const c=document.getElementById("inventory-list-container"),st=document.getElementById("date-start-time").value,et=document.getElementById("date-end-time").value,dates=getTargetDatesFromForm();if(!dates.length||st>=et){c.innerHTML='<div class="text-xs text-red-600">กรุณาตรวจสอบวันที่และเวลาให้ถูกต้องก่อนเลือกอุปกรณ์</div>';return}c.innerHTML=SHARED_INVENTORY.map(item=>{let av=item.total;for(const ds of dates)av=Math.min(av,item.total-usedInventoryQty(ds,st,et,item.id));av=Math.max(0,av);const opts=Array.from({length:av+1},(_,i)=>`<option value="${i}">${i}</option>`).join("");return `<div class="flex items-center justify-between gap-3 py-1.5 px-2 rounded-lg bg-white border"><div><div class="text-xs font-medium">${esc(item.name)}</div><div class="text-[10px] ${av?"text-green-700":"text-red-600"}">${av?`ว่างสูงสุด ${av}/${item.total} สำหรับทุกวันที่เลือก`:`❌ ไม่มีว่างครบทุกวันที่เลือก`}</div></div><select data-inventory-select="${item.id}" class="border rounded px-2 py-1 text-xs" ${av?"":"disabled"}>${opts}</select></div>`}).join("")}
 
 function openBooking(room){const ds=getDateStr(selectedDate),st=document.getElementById("date-start-time").value,et=document.getElementById("date-end-time").value;if(ds<getDateStr(new Date()))return alert("❌ ไม่สามารถจองย้อนหลังได้");if(st>=et)return alert("❌ เวลาสิ้นสุดต้องมากกว่าเวลาเริ่มต้น");if(allBookings.some(b=>b.status==="active"&&b.room_name===room&&b.date===ds&&isOverlap(st,et,b.start_time,b.end_time)))return alert("❌ ห้องนี้ไม่ว่างในช่วงเวลาที่เลือก กรุณาเลือกช่วงเวลาใหม่");selectedRoom=room;document.getElementById("form-room").value=room;document.getElementById("fixed-equipment-display").innerHTML=`<strong>📌 อุปกรณ์ประจำห้อง:</strong> ${esc(ROOM_FIXED_EQUIPMENT[room]||"—")}`;document.querySelector('input[name="booking_type"][value="single"]').checked=true;document.getElementById("form-datetime").value=`${ds} | ${st}–${et}`;["form-name","form-phone","form-purpose","form-pin"].forEach(id=>document.getElementById(id).value="");toggleMultiDayInput();renderInventoryControls();document.getElementById("booking-modal").classList.remove("hidden")}
@@ -297,149 +287,109 @@ async function createBookingAtomic({room,dates,startTime,endTime,purpose,bookerN
   await firestoreDb.runTransaction(async tx=>{
     const roomSnaps=await Promise.all(roomRefs.map(r=>tx.get(r))),invSnaps=await Promise.all(inventoryEntries.map(e=>tx.get(e.ref)));
     roomSnaps.forEach((snap,i)=>{const res=snap.exists?(snap.data().reservations||[]):[];if(res.some(r=>isOverlap(startTime,endTime,r.start_time,r.end_time)))throw new Error(`ROOM_CONFLICT|${dates[i]}`)});
-    inventoryEntries.forEach((entry,i)=>{const res=invSnaps[i].exists?(invSnaps[i].data().reservations||[]):[],used=res.filter(r=>isOverlap(startTime,endTime,r.start_time,r.end_time)).reduce((s,r)=>s+Number(r.qty||0),0),item=SHARED_INVENTORY.find(x=>x.id===entry.itemId);if(!item||used+entry.qty>item.total)throw new Error(`INVENTORY_CONFLICT|${entry.date}|${item?item.name:entry.itemId}`)});
+    inventoryEntries.forEach((entry,i)=>{const res=invSnaps[i].exists?(invSnaps[i].data().reservations||[]):[],used=peakInventory(res,startTime,endTime),item=SHARED_INVENTORY.find(x=>x.id===entry.itemId);if(!item||used+entry.qty>item.total)throw new Error(`INVENTORY_CONFLICT|${entry.date}|${item?item.name:entry.itemId}`)});
     dates.forEach((ds,i)=>{const current=roomSnaps[i].exists?(roomSnaps[i].data().reservations||[]):[];tx.set(roomRefs[i],{room_name:room,date:ds,reservations:[...current,{booking_id:bookingRefs[i].id,group_id:groupId,owner_uid:ownerUid,start_time:startTime,end_time:endTime}],updated_at:firebase.firestore.FieldValue.serverTimestamp()},{merge:true})});
     inventoryEntries.forEach((entry,i)=>{const dateIndex=dates.indexOf(entry.date),current=invSnaps[i].exists?(invSnaps[i].data().reservations||[]):[];tx.set(entry.ref,{item_id:entry.itemId,date:entry.date,reservations:[...current,{booking_id:bookingRefs[dateIndex].id,group_id:groupId,owner_uid:ownerUid,start_time:startTime,end_time:endTime,qty:entry.qty}],updated_at:firebase.firestore.FieldValue.serverTimestamp()},{merge:true})});
     dates.forEach((ds,i)=>{const lockIds=Object.keys(borrowedQuantities).map(id=>inventoryLockId(ds,id));tx.set(bookingRefs[i],{schema_version:2,room_name:room,purpose,date:ds,start_time:startTime,end_time:endTime,borrowed_quantities:borrowedQuantities,equipment:borrowedText(borrowedQuantities),status:"active",owner_uid:ownerUid,group_id:groupId,group_size:dates.length,room_lock_id:roomLockId(ds,room),inventory_lock_ids:lockIds,admin_seen:false,legacy_import:!!legacy,created_at:firebase.firestore.FieldValue.serverTimestamp()});tx.set(privateRefs[i],{schema_version:2,owner_uid:ownerUid,group_id:groupId,booker_name:bookerName,phone,pin_hash:pinHash,created_at:firebase.firestore.FieldValue.serverTimestamp()})});
     tx.set(groupRef,{schema_version:2,owner_uid:ownerUid,booking_ids:bookingRefs.map(r=>r.id),dates,room_name:room,status:"active",created_at:firebase.firestore.FieldValue.serverTimestamp()})
   });
-  const groupSnap=await groupRef.get();
-  return{groupId,bookingIds:bookingRefs.map(r=>r.id),createdAt:groupSnap.exists?groupSnap.data().created_at:null}
+  let createdAt=null;try{const groupSnap=await groupRef.get();createdAt=groupSnap.exists?groupSnap.data().created_at:null}catch(err){console.warn("Booking committed; timestamp read failed",err)}
+  return{groupId,bookingIds:bookingRefs.map(r=>r.id),createdAt}
 }
 
 document.getElementById("booking-form").addEventListener("submit",async e=>{e.preventDefault();if(!currentUser)return alert("ระบบกำลังเชื่อมต่อ กรุณาลองอีกครั้ง");const st=document.getElementById("date-start-time").value,et=document.getElementById("date-end-time").value;if(st>=et)return alert("❌ เวลาสิ้นสุดต้องมากกว่าเวลาเริ่มต้น");const dates=getTargetDatesFromForm();if(!dates.length)return alert("❌ กรุณาตรวจสอบวันที่สิ้นสุด");if(dates.length>MAX_MULTI_DAYS)return alert(`⚠️ จองต่อเนื่องได้ไม่เกิน ${MAX_MULTI_DAYS} วัน`);if(dates.some(ds=>ds<getDateStr(new Date())))return alert("❌ ไม่สามารถจองย้อนหลังได้");const bookerName=document.getElementById("form-name").value.trim(),phone=document.getElementById("form-phone").value.trim(),purpose=document.getElementById("form-purpose").value.trim(),pin=document.getElementById("form-pin").value.trim(),borrowedQuantities=getSelectedInventoryQuantities();if(!/^\d{4}$/.test(pin))return alert("❌ PIN ต้องเป็นตัวเลข 4 หลัก");const btn=document.getElementById("submit-btn");btn.disabled=true;btn.textContent="กำลังตรวจสอบและบันทึก...";try{const result=await createBookingAtomic({room:selectedRoom,dates,startTime:st,endTime:et,purpose,bookerName,phone,pin,borrowedQuantities,ownerUid:currentUser.uid});notifyAdminEmail({event_type:"booking_created",event_id:`create_${result.groupId}`,room:selectedRoom,dates,start_time:st,end_time:et,booker_name:bookerName,phone,purpose,equipment:borrowedText(borrowedQuantities),group_id:result.groupId,booked_at_iso:timestampIso(result.createdAt)});closeModal();alert(`🎉 บันทึกการจองสำเร็จ ${dates.length} วัน\nระบบส่งคำขอแจ้งเตือนอีเมลให้ผู้ดูแลแล้ว`)}catch(error){console.error(error);const msg=String(error.message||error);if(msg.includes("ROOM_CONFLICT|"))alert(`❌ ห้องถูกจองไปก่อนแล้วในวันที่ ${msg.split("|")[1]}\nกรุณาเลือกเวลา/ห้องใหม่`);else if(msg.includes("INVENTORY_CONFLICT|")){const p=msg.split("|");alert(`❌ อุปกรณ์ \"${p[2]}\" ไม่เพียงพอในวันที่ ${p[1]}`)}else alert("❌ บันทึกไม่สำเร็จ: "+msg)}finally{btn.disabled=false;btn.textContent="✅ ยืนยันการจอง"}});
 
 async function getPrivateBooking(id){if(isAdmin&&adminPrivateMap[id])return adminPrivateMap[id];const s=await firestoreDb.collection("bookingPrivate_v2").doc(id).get();return s.exists?s.data():null}
 
-function closeEditTimeModal(){editTimeTargetIds=[];document.getElementById("edit-time-modal").classList.add("hidden")}
-
-async function openEditTime(id){
-  const rec=allBookings.find(b=>b.__backendId===id);
-  if(!rec||rec.status!=="active")return alert("ไม่พบรายการจองที่ต้องการแก้ไข");
-  if(!isAdmin){
-    let privateData=null;
-    try{privateData=await getPrivateBooking(id)}catch(_){return alert("ไม่สามารถตรวจสอบสิทธิ์การแก้ไขได้")}
-    const pin=prompt("🔐 กรุณากรอก PIN 4 หลักที่ใช้ตอนจอง เพื่อแก้ไขเวลา:");
-    if(pin===null)return;
-    if(!/^\d{4}$/.test(pin.trim()))return alert("❌ PIN ต้องเป็นตัวเลข 4 หลัก");
-    const hashed=await hashPin(pin.trim(),rec.group_id);
-    if(!privateData||hashed!==privateData.pin_hash)return alert("❌ PIN ไม่ถูกต้อง");
-  }
-
+// Booking maintenance: Bangkok time, 120-minute deadline, immutable change snapshots.
+const EDIT_LEAD_MINUTES=120;
+let maintenance=null, maintenanceBusy=false, cancellationBusy=false, changeEvents={}, unsubscribeChangeEvents=null;
+const el=id=>document.getElementById(id);
+function meetingMs(date,time){return Date.parse(`${date}T${time}:00+07:00`)}
+function canChangeBooking(b,newStart=b.start_time,now=Date.now()){
+  return [meetingMs(b.date,b.start_time),meetingMs(b.date,newStart)].every(t=>Number.isFinite(t)&&t-now>=EDIT_LEAD_MINUTES*60000);
+}
+function deadlineLabel(b){const t=meetingMs(b.date,b.start_time)-EDIT_LEAD_MINUTES*60000;return Number.isFinite(t)?new Intl.DateTimeFormat('th-TH',{timeZone:'Asia/Bangkok',dateStyle:'medium',timeStyle:'short',hourCycle:'h23'}).format(new Date(t)):'ไม่ทราบเวลา'}
+function bookingState(b){return {room_name:b.room_name,start_time:b.start_time,end_time:b.end_time,borrowed_quantities:b.borrowed_quantities||{},status:b.status}}
+function sameQty(a,b){return [...new Set([...Object.keys(a||{}),...Object.keys(b||{})])].every(k=>Number(a?.[k]||0)===Number(b?.[k]||0))}
+function sameState(a,b){return a.room_name===b.room_name&&a.start_time===b.start_time&&a.end_time===b.end_time&&a.status===b.status&&sameQty(a.borrowed_quantities,b.borrowed_quantities)}
+function revision(b){return [timestampMs(b.edited_at),timestampMs(b.cancelled_at),b.last_change_id||""].join('|')}
+function validTime(t){return /^(0[7-9]|1[0-7]):(00|30)$|^18:00$/.test(t)}
+function validateDetails(x){if(!ROOMS.includes(x.room_name)||!validTime(x.start_time)||!validTime(x.end_time)||x.start_time>=x.end_time)throw Error('INVALID_DETAILS');for(const [k,v] of Object.entries(x.borrowed_quantities)){const item=SHARED_INVENTORY.find(i=>i.id===k);if(!item||!Number.isInteger(v)||v<1||v>item.total)throw Error('INVALID_DETAILS')}}
+// Maximum simultaneous equipment usage, not the sum of non-concurrent reservations.
+function peakInventory(res,st,et){const points=[];for(const r of res){if(!isOverlap(st,et,r.start_time,r.end_time))continue;const a=timeToMinutes(r.start_time),b=timeToMinutes(r.end_time),q=Number(r.qty||0);if(q>0&&a<b){points.push([Math.max(a,timeToMinutes(st)),q],[Math.min(b,timeToMinutes(et)),-q])}}points.sort((a,b)=>a[0]-b[0]||a[1]-b[1]);let used=0,peak=0;for(const [,q] of points){used+=q;peak=Math.max(peak,used)}return peak}
+function maintenanceError(err){const msg=String(err.message||err),p=msg.split('|');if(p[0]==='ROOM_CONFLICT')return `ห้องประชุมไม่ว่างวันที่ ${p[1]} กรุณาเลือกใหม่`;if(p[0]==='INVENTORY_CONFLICT')return `อุปกรณ์ ${p[2]} ไม่เพียงพอวันที่ ${p[1]}`;if(p[0]==='DEADLINE')return `เกินกำหนดแก้ไข/ยกเลิก 120 นาที (${p[1]}) กรุณาติดต่อเจ้าหน้าที่`;if(p[0]==='STALE')return 'รายการเปลี่ยนแปลงหรือถูกยกเลิกแล้ว กรุณาเปิดรายการใหม่';if(p[0]==='INVALID_DETAILS')return 'กรุณาตรวจสอบห้อง เวลา และจำนวนอุปกรณ์';if(p[0]==='LOCK_INCONSISTENT')return 'ข้อมูลล็อกเดิมไม่สอดคล้อง กรุณาติดต่อแอดมินตรวจสอบ';if(p[0]==='AUTH')return 'สิทธิ์ผู้ใช้เปลี่ยนแปลง กรุณาเปิดรายการใหม่';if(err.code==='permission-denied'||msg.includes('insufficient permissions'))return 'Firebase ปฏิเสธสิทธิ์หรือเกินเวลาแก้ไข กรุณาตรวจสอบ Rules หรือติดต่อแอดมิน';return msg}
+async function authorizeMaintenance(rec,action){
+  if(!currentUser)return null;
+  const uid=currentUser.uid,admin=isAdmin;
+  if(!admin&&!bookingOwner(rec)){alert('รายการนี้เป็นของบัญชี/เบราว์เซอร์อื่น กรุณาติดต่อเจ้าหน้าที่');return null}
+  if(!admin&&!canChangeBooking(rec)){alert(`ไม่สามารถ${action}ได้ ต้องดำเนินการก่อนเริ่มประชุมอย่างน้อย 120 นาที\nกำหนด: ${deadlineLabel(rec)}\nกรุณาติดต่อเจ้าหน้าที่`);return null}
+  let privateData;
+  try{privateData=await getPrivateBooking(rec.__backendId)}catch(err){alert('ไม่สามารถตรวจสอบข้อมูลผู้จองได้');return null}
+  if(!admin){const pin=prompt(`🔐 กรอก PIN 4 หลักเพื่อ${action}`);if(pin===null)return null;if(!/^\d{4}$/.test(pin.trim())||!privateData||await hashPin(pin.trim(),rec.group_id)!==privateData.pin_hash){alert('PIN ไม่ถูกต้อง');return null}}
+  if(currentUser?.uid!==uid||isAdmin!==admin)return null;
+  return {uid,admin,privateData};
+}
+function chooseMaintenanceTargets(rec,authz,action){
   let targets=[rec];
-  if(rec.group_size>1){
-    const group=allBookings.filter(b=>b.status==="active"&&b.group_id===rec.group_id);
-    const choice=prompt(`รายการนี้เป็นการจองต่อเนื่อง ${rec.group_size} วัน\nพิมพ์ 1 = แก้เฉพาะวันที่ ${rec.date}\nพิมพ์ 2 = แก้เวลาทั้งชุด`);
-    if(choice===null)return;
-    if(choice.trim()==="2")targets=group;
-    else if(choice.trim()!=="1")return alert("กรุณาพิมพ์ 1 หรือ 2");
-  }
-
-  editTimeTargetIds=targets.map(b=>b.__backendId);
-  document.getElementById("edit-start-time").value=rec.start_time;
-  document.getElementById("edit-end-time").value=rec.end_time;
-  document.getElementById("edit-time-error").classList.add("hidden");
-  const dates=targets.map(b=>b.date).sort();
-  const dateText=targets.length===1?thaiDate(dates[0]):`${thaiDate(dates[0])} ถึง ${thaiDate(dates[dates.length-1])} (${targets.length} วัน)`;
-  document.getElementById("edit-time-detail").textContent=`${rec.room_name} • ${dateText} • เวลาเดิม ${rec.start_time}–${rec.end_time}`;
-  document.getElementById("edit-time-modal").classList.remove("hidden");
+  if(rec.group_size>1){const group=allBookings.filter(b=>b.status==='active'&&b.group_id===rec.group_id).sort(sortBookings);const choice=prompt(`การจองต่อเนื่อง ${group.length} รายการที่ยังมีผล\n1 = ${action}เฉพาะวันที่ ${thaiDate(rec.date)}\n2 = ${action}ทั้งชุดที่ยังมีผล`);if(choice===null)return null;if(choice.trim()==='2')targets=group;else if(choice.trim()!=='1'){alert('กรุณาพิมพ์ 1 หรือ 2');return null}}
+  if(!targets.length||(!authz.admin&&targets.some(b=>b.owner_uid!==authz.uid||!canChangeBooking(b)))){alert('มีรายการที่ไม่อยู่ในสิทธิ์หรือเกินกำหนด 120 นาที กรุณาเลือกเฉพาะวันที่ยังแก้ไขได้ หรือติดต่อแอดมิน');return null}return targets;
 }
-
-async function updateBookingTimesAtomic(targets,newStart,newEnd,byAdmin){
-  const ids=new Set(targets.map(b=>b.__backendId));
-  const roomMap=new Map();
-  const invMap=new Map();
-
-  targets.forEach(b=>{
-    const roomId=b.room_lock_id||roomLockId(b.date,b.room_name);
-    if(!roomMap.has(roomId))roomMap.set(roomId,{id:roomId,date:b.date,room:b.room_name,targets:[]});
-    roomMap.get(roomId).targets.push(b);
-
-    Object.entries(b.borrowed_quantities||{}).forEach(([itemId,qtyRaw])=>{
-      const qty=Number(qtyRaw||0);
-      if(qty<=0)return;
-      const invId=inventoryLockId(b.date,itemId);
-      if(!invMap.has(invId))invMap.set(invId,{id:invId,date:b.date,itemId,targets:[]});
-      invMap.get(invId).targets.push({booking:b,qty});
-    });
-  });
-
-  const roomEntries=[...roomMap.values()].map(x=>({...x,ref:firestoreDb.collection("roomLocks_v2").doc(x.id)}));
-  const invEntries=[...invMap.values()].map(x=>({...x,ref:firestoreDb.collection("inventoryLocks_v2").doc(x.id)}));
-
-  await firestoreDb.runTransaction(async tx=>{
-    const roomSnaps=await Promise.all(roomEntries.map(x=>tx.get(x.ref)));
-    const invSnaps=await Promise.all(invEntries.map(x=>tx.get(x.ref)));
-
-    roomEntries.forEach((entry,i)=>{
-      const current=roomSnaps[i].exists?(roomSnaps[i].data().reservations||[]):[];
-      const other=current.filter(r=>!ids.has(r.booking_id));
-      if(other.some(r=>isOverlap(newStart,newEnd,r.start_time,r.end_time)))throw new Error(`ROOM_CONFLICT|${entry.date}`);
-    });
-
-    invEntries.forEach((entry,i)=>{
-      const item=SHARED_INVENTORY.find(x=>x.id===entry.itemId);
-      if(!item)throw new Error(`INVENTORY_CONFLICT|${entry.date}|${entry.itemId}`);
-      const current=invSnaps[i].exists?(invSnaps[i].data().reservations||[]):[];
-      const other=current.filter(r=>!ids.has(r.booking_id));
-      const used=other.filter(r=>isOverlap(newStart,newEnd,r.start_time,r.end_time)).reduce((sum,r)=>sum+Number(r.qty||0),0);
-      const needed=entry.targets.reduce((sum,x)=>sum+x.qty,0);
-      if(used+needed>item.total)throw new Error(`INVENTORY_CONFLICT|${entry.date}|${item.name}`);
-    });
-
-    roomEntries.forEach((entry,i)=>{
-      const current=roomSnaps[i].exists?(roomSnaps[i].data().reservations||[]):[];
-      const other=current.filter(r=>!ids.has(r.booking_id));
-      const own=entry.targets.map(b=>({booking_id:b.__backendId,group_id:b.group_id,owner_uid:b.owner_uid,start_time:newStart,end_time:newEnd}));
-      tx.set(entry.ref,{room_name:entry.room,date:entry.date,reservations:[...other,...own],updated_at:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
-    });
-
-    invEntries.forEach((entry,i)=>{
-      const current=invSnaps[i].exists?(invSnaps[i].data().reservations||[]):[];
-      const other=current.filter(r=>!ids.has(r.booking_id));
-      const own=entry.targets.map(x=>({booking_id:x.booking.__backendId,group_id:x.booking.group_id,owner_uid:x.booking.owner_uid,start_time:newStart,end_time:newEnd,qty:x.qty}));
-      tx.set(entry.ref,{item_id:entry.itemId,date:entry.date,reservations:[...other,...own],updated_at:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
-    });
-
-    targets.forEach(b=>tx.update(firestoreDb.collection("bookings_v2").doc(b.__backendId),{
-      start_time:newStart,
-      end_time:newEnd,
-      edited_at:firebase.firestore.FieldValue.serverTimestamp(),
-      last_event:"edited",
-      admin_seen:byAdmin?true:false
-    }));
+function closeEditTimeModal(){if(maintenanceBusy)return;maintenance=null;el('edit-time-modal').classList.add('hidden')}
+function editDraft(){return {room_name:el('edit-room').value,start_time:el('edit-start-time').value,end_time:el('edit-end-time').value,borrowed_quantities:Object.fromEntries([...el('edit-inventory').querySelectorAll('select')].map(s=>[s.dataset.item,Number(s.value)]).filter(([,v])=>v>0)),status:'active'}}
+function renderEditAvailability(){if(!maintenance)return;const draft=editDraft(),ids=new Set(maintenance.targets.map(b=>b.__backendId)),dates=maintenance.targets.map(b=>b.date),other=allBookings.filter(b=>b.status==='active'&&!ids.has(b.__backendId)),errors=[];
+  el('edit-fixed').textContent=ROOM_FIXED_EQUIPMENT[draft.room_name]||'—';
+  try{validateDetails(draft)}catch(_){errors.push('เลือกห้องและช่วงเวลาให้ถูกต้อง')}
+  if(draft.start_time<draft.end_time){for(const date of dates){if(other.some(b=>b.date===date&&b.room_name===draft.room_name&&isOverlap(draft.start_time,draft.end_time,b.start_time,b.end_time)))errors.push(`ห้องไม่ว่าง ${thaiDate(date)}`)}
+  for(const item of SHARED_INVENTORY){let max=item.total;for(const date of dates){const res=other.filter(b=>b.date===date).map(b=>({start_time:b.start_time,end_time:b.end_time,qty:Number(b.borrowed_quantities?.[item.id]||0)}));max=Math.min(max,item.total-peakInventory(res,draft.start_time,draft.end_time))}max=Math.max(0,max);el('edit-av-'+item.id).textContent=`ว่างสูงสุด ${max}/${item.total} ทุกวันที่เลือก`;if((draft.borrowed_quantities[item.id]||0)>max)errors.push(`${item.name} ไม่เพียงพอ`)}
+  if(!maintenance.authz.admin&&maintenance.targets.some(b=>!canChangeBooking(b,draft.start_time)))errors.push('เวลาเดิมหรือเวลาใหม่เหลือน้อยกว่า 120 นาที');}
+  el('edit-time-error').textContent=[...new Set(errors)].join(' • ');el('edit-time-error').classList.toggle('hidden',!errors.length);el('edit-time-submit').disabled=maintenanceBusy||errors.length>0;
+}
+async function openEditTime(id){if(maintenanceBusy||cancellationBusy)return;const rec=allBookings.find(b=>b.__backendId===id);if(!rec||rec.status!=='active')return alert('ไม่พบรายการจอง');const authz=await authorizeMaintenance(rec,'แก้ไขการจอง');if(!authz)return;const targets=chooseMaintenanceTargets(rec,authz,'แก้ไข');if(!targets)return;maintenance={rec,targets,authz};
+  el('edit-room').innerHTML=ROOMS.map(r=>`<option value="${esc(r)}">${esc(r)}</option>`).join('');el('edit-room').value=rec.room_name;el('edit-start-time').value=rec.start_time;el('edit-end-time').value=rec.end_time;
+  el('edit-inventory').innerHTML=SHARED_INVENTORY.map(item=>`<label class="flex items-center justify-between gap-2 p-2 border rounded-lg"><span><span class="block text-xs font-medium">${esc(item.name)}</span><span id="edit-av-${item.id}" class="text-[10px] text-green-700"></span></span><select data-item="${item.id}" class="border rounded p-1 text-sm">${Array.from({length:item.total+1},(_,i)=>`<option value="${i}">${i}</option>`).join('')}</select></label>`).join('');
+  el('edit-inventory').querySelectorAll('select').forEach(s=>s.value=String(rec.borrowed_quantities?.[s.dataset.item]||0));el('edit-reason').value='';el('edit-time-detail').textContent=`${rec.purpose} • ${targets.map(b=>thaiDate(b.date)).join(', ')}`;
+  el('edit-original').textContent=`เดิม: ${rec.room_name} | ${rec.start_time}–${rec.end_time} | ${borrowedText(rec.borrowed_quantities)||'ไม่ยืมอุปกรณ์'}${targets.length>1?' • ค่าใหม่จะใช้กับทุกวันที่เลือก':''}`;
+  el('edit-policy').textContent=authz.admin?'แอดมินแก้ไขกรณีเร่งด่วนได้ โปรดประสานเจ้าหน้าที่ก่อนยืนยัน':'แก้ไขก่อนเวลาเดิมและเวลาใหม่อย่างน้อย 120 นาที • หากไม่ทันกรุณาติดต่อเจ้าหน้าที่';el('edit-time-modal').classList.remove('hidden');renderEditAvailability();
+}
+// Read latest booking documents inside the transaction; remove old locks and add new locks atomically.
+async function maintainBookingsAtomic(targets,draft,reason,authz,action){
+  if(!reason||reason.length>500||!reason.trim())throw Error('INVALID_DETAILS');
+  const refs=targets.map(b=>firestoreDb.collection('bookings_v2').doc(b.__backendId)), eventRef=firestoreDb.collection('bookingChangeHistory_v2').doc();
+  return firestoreDb.runTransaction(async tx=>{
+    if(currentUser?.uid!==authz.uid||isAdmin!==authz.admin)throw Error('AUTH');
+    const snaps=await Promise.all(refs.map(r=>tx.get(r))),fresh=snaps.map((s,i)=>{if(!s.exists)throw Error('STALE');const b={...s.data(),__backendId:s.id};if(b.status!=='active'||!sameState(b,targets[i])||revision(b)!==revision(targets[i])||b.date!==targets[i].date)throw Error('STALE');if(!authz.admin&&b.owner_uid!==authz.uid)throw Error('AUTH');return b});
+    const changes=fresh.map(b=>({b,next:action==='cancelled'?{...bookingState(b),status:'cancelled'}:{...draft,status:'active'}})).filter(x=>!sameState(x.b,x.next));if(!changes.length)return [];
+    const lockMap=new Map();
+    function lock(kind,date,key){const id=kind==='room'?roomLockId(date,key):inventoryLockId(date,key),mapKey=kind+'|'+id;if(!lockMap.has(mapKey))lockMap.set(mapKey,{kind,date,key,ref:firestoreDb.collection(kind==='room'?'roomLocks_v2':'inventoryLocks_v2').doc(id),remove:[],add:[]});return lockMap.get(mapKey)}
+    function reservation(b,next){return {booking_id:b.__backendId,group_id:b.group_id,owner_uid:b.owner_uid,start_time:next.start_time,end_time:next.end_time}}
+    for(const {b,next} of changes){if(action==='edited')validateDetails(next);if(!authz.admin&&!canChangeBooking(b,next.start_time))throw Error('DEADLINE|'+b.date);
+      if(b.room_lock_id!==roomLockId(b.date,b.room_name)||Object.keys(b.borrowed_quantities||{}).some(k=>!SHARED_INVENTORY.some(i=>i.id===k)))throw Error('LOCK_INCONSISTENT');
+      lock('room',b.date,b.room_name).remove.push(b.__backendId);
+      for(const [k,q] of Object.entries(b.borrowed_quantities||{})){if(Number(q)>0)lock('inventory',b.date,k).remove.push(b.__backendId)}
+      if(action==='edited'){lock('room',b.date,next.room_name).add.push(reservation(b,next));for(const [k,q] of Object.entries(next.borrowed_quantities))lock('inventory',b.date,k).add.push({...reservation(b,next),qty:q})}
+    }
+    const entries=[...lockMap.values()],lockSnaps=await Promise.all(entries.map(x=>tx.get(x.ref))),stamp=firebase.firestore.FieldValue.serverTimestamp();
+    entries.forEach((x,i)=>{const current=lockSnaps[i].exists?(lockSnaps[i].data().reservations||[]):[];if(x.remove.some(id=>!current.some(r=>r.booking_id===id)))throw Error('LOCK_INCONSISTENT');const updated=current.filter(r=>!x.remove.includes(r.booking_id));for(const r of x.add){if(x.kind==='room'&&updated.some(o=>isOverlap(r.start_time,r.end_time,o.start_time,o.end_time)))throw Error('ROOM_CONFLICT|'+x.date);if(x.kind==='inventory'){const item=SHARED_INVENTORY.find(it=>it.id===x.key);if(peakInventory(updated,r.start_time,r.end_time)+r.qty>item.total)throw Error(`INVENTORY_CONFLICT|${x.date}|${item.name}`)}updated.push(r)}tx.set(x.ref,{[x.kind==='room'?'room_name':'item_id']:x.key,date:x.date,reservations:updated,updated_at:stamp},{merge:true})});
+    const records=Object.fromEntries(changes.map(({b,next})=>[b.__backendId,{date:b.date,before:bookingState(b),after:next}]));
+    tx.set(eventRef,{action,at:stamp,actor_uid:authz.uid,actor_role:authz.admin?'admin':'owner',owner_uid:fresh[0].owner_uid,reason,records});
+    for(const {b,next} of changes){const patch={last_change_id:eventRef.id,change_ids:[...(b.change_ids||[]),eventRef.id],last_event:action,admin_seen:false};if(action==='cancelled'){Object.assign(patch,{status:'cancelled',cancelled_at:stamp})}else{Object.assign(patch,{room_name:next.room_name,start_time:next.start_time,end_time:next.end_time,borrowed_quantities:next.borrowed_quantities,equipment:borrowedText(next.borrowed_quantities),room_lock_id:roomLockId(b.date,next.room_name),inventory_lock_ids:Object.keys(next.borrowed_quantities).map(k=>inventoryLockId(b.date,k)),edited_at:stamp})}tx.update(firestoreDb.collection('bookings_v2').doc(b.__backendId),patch)}
+    return changes.map(({b,next})=>({booking_id:b.__backendId,date:b.date,purpose:b.purpose,before:bookingState(b),after:next}));
   });
 }
+function stateLabel(s){return `${s.room_name} | ${s.start_time}–${s.end_time} | ${borrowedText(s.borrowed_quantities)||'ไม่ยืมอุปกรณ์'}${s.status==='cancelled'?' | ยกเลิกแล้ว':''}`}
+function confirmMaintenance(targets,draft,reason,authz,action){const urgent=targets.some(b=>!canChangeBooking(b,draft?.start_time||b.start_time));return confirm(`${authz.admin&&urgent?'⚠️ กรณีเร่งด่วน กรุณาประสานเจ้าหน้าที่ก่อนดำเนินการ\n':''}ยืนยัน${action==='edited'?'แก้ไข':'ยกเลิก'} ${targets.length} รายการ\n${targets.map(b=>`${thaiDate(b.date)}\nเดิม: ${stateLabel(bookingState(b))}\nใหม่: ${action==='edited'?stateLabel(draft):'ยกเลิก'}`).join('\n\n')}\nเหตุผล: ${reason}`)}
+async function sendMaintenanceEmail(rec,authz,changes,reason,action){if(!changes.length)return;const first=changes[0],s=action==='edited'?first.after:first.before;await notifyAdminEmail({event_type:action==='edited'?'booking_edited':'booking_cancelled',event_id:`${action}_${rec.group_id}_${Date.now()}`,group_id:rec.group_id,dates:changes.map(x=>x.date),room:s.room_name,start_time:s.start_time,end_time:s.end_time,purpose:rec.purpose,equipment:borrowedText(s.borrowed_quantities),booker_name:authz.privateData?.booker_name||'ผู้จอง',phone:authz.privateData?.phone||'',cancelled_by:authz.admin?'ผู้ดูแลระบบ':'ผู้จอง',changed_by:authz.admin?'ผู้ดูแลระบบ':'ผู้จอง',reason,changes,booked_at_iso:rec.legacy_import?'':timestampIso(rec.created_at)})}
+el('edit-time-form').addEventListener('input',renderEditAvailability);el('edit-time-form').addEventListener('change',renderEditAvailability);
+el('edit-time-form').addEventListener('submit',async e=>{e.preventDefault();if(!maintenance||maintenanceBusy)return;const {rec,targets,authz}=maintenance,draft=editDraft(),reason=el('edit-reason').value.trim();try{validateDetails(draft)}catch(err){return alert(maintenanceError(err))}if(!reason)return alert('กรุณาระบุเหตุผล');if(!authz.admin&&targets.some(b=>!canChangeBooking(b,draft.start_time)))return alert('เกินกำหนด 120 นาที กรุณาติดต่อเจ้าหน้าที่');if(targets.every(b=>sameState(b,draft)))return alert('ไม่มีข้อมูลเปลี่ยนแปลง');if(!confirmMaintenance(targets,draft,reason,authz,'edited'))return;maintenanceBusy=true;el('edit-time-submit').disabled=true;el('edit-time-submit').textContent='กำลังบันทึก...';try{const changes=await maintainBookingsAtomic(targets,draft,reason,authz,'edited');maintenanceBusy=false;closeEditTimeModal();void sendMaintenanceEmail(rec,authz,changes,reason,'edited');alert(`✅ แก้ไขสำเร็จ ${changes.length} รายการ\nระบบส่งคำขอแจ้งเตือนอีเมล (ไม่สามารถยืนยันการส่งถึงปลายทางได้)`)}catch(err){console.error(err);alert('❌ '+maintenanceError(err))}finally{maintenanceBusy=false;el('edit-time-submit').textContent='💾 บันทึกการเปลี่ยนแปลง';renderEditAvailability()}});
+async function cancelBooking(id){if(cancellationBusy||maintenanceBusy)return;cancellationBusy=true;try{const rec=allBookings.find(b=>b.__backendId===id);if(!rec||rec.status!=='active')return;const authz=await authorizeMaintenance(rec,'ยกเลิกการจอง');if(!authz)return;const targets=chooseMaintenanceTargets(rec,authz,'ยกเลิก');if(!targets)return;const reason=prompt('กรุณาระบุเหตุผลการยกเลิก (ไม่เกิน 500 ตัวอักษร และไม่ใส่ข้อมูลส่วนบุคคล/ผู้ป่วย)');if(reason===null)return;if(!reason.trim()||reason.trim().length>500)return alert('กรุณาระบุเหตุผล 1–500 ตัวอักษร');if(!confirmMaintenance(targets,null,reason.trim(),authz,'cancelled'))return;const changes=await maintainBookingsAtomic(targets,null,reason.trim(),authz,'cancelled');void sendMaintenanceEmail(rec,authz,changes,reason.trim(),'cancelled');alert(`✅ ยกเลิกสำเร็จ ${changes.length} รายการ\nระบบส่งคำขอแจ้งเตือนอีเมล`)}catch(err){console.error(err);alert('❌ '+maintenanceError(err))}finally{cancellationBusy=false}}
+function eventForBooking(b,id){const e=changeEvents[id],r=e?.records?.[b.__backendId];return r?{...e,before:r.before,after:r.after}:null}
+function changeHistoryRows(b){return (b.change_ids||[]).map(id=>eventForBooking(b,id)).filter(Boolean).map(event=>({b,event}))}
+function subscribeChangeHistory(){if(unsubscribeChangeEvents)unsubscribeChangeEvents();unsubscribeChangeEvents=firestoreDb.collection('bookingChangeHistory_v2').onSnapshot(snapshot=>{changeEvents={};snapshot.forEach(d=>changeEvents[d.id]=d.data());renderChangeHistory();renderAdminNotifications()},err=>console.error('History subscription',err))}
+function clearChangeHistory(){if(unsubscribeChangeEvents)unsubscribeChangeEvents();unsubscribeChangeEvents=null;changeEvents={};const root=el('admin-history-list');if(root)root.innerHTML=''}
+function renderChangeHistory(){if(!isAdmin)return;const root=el('admin-history-list');if(!root)return;const date=el('admin-history-date').value,rows=allBookings.filter(b=>!date||b.date===date).flatMap(changeHistoryRows).sort((a,b)=>timestampMs(b.event.at)-timestampMs(a.event.at));root.innerHTML=rows.length?rows.map(({b,event:e})=>`<div class="border rounded-xl p-3 text-sm"><div class="font-bold ${e.action==='cancelled'?'text-red-700':'text-blue-800'}">${e.action==='cancelled'?'ยกเลิก':'แก้ไข'} • ${esc(thaiDate(b.date))} • ${esc(b.purpose)}</div><div class="text-xs text-gray-500">${esc(formatBookingCreatedAt(e.at))} • ${e.actor_role==='admin'?'แอดมิน':'ผู้จอง'}</div><div class="text-xs mt-2">เดิม: ${esc(stateLabel(e.before))}</div><div class="text-xs mt-1">ใหม่: ${esc(stateLabel(e.after))}</div><div class="text-xs mt-1 break-words">เหตุผล: ${esc(e.reason)}</div></div>`).join(''):'<p class="text-sm text-gray-500">ยังไม่มีประวัติการเปลี่ยนแปลงในช่วงที่เลือก</p>'}
 
-document.getElementById("edit-time-form").addEventListener("submit",async e=>{
-  e.preventDefault();
-  const st=document.getElementById("edit-start-time").value,et=document.getElementById("edit-end-time").value;
-  if(st>=et){document.getElementById("edit-time-error").classList.remove("hidden");return}
-  const targets=editTimeTargetIds.map(id=>allBookings.find(b=>b.__backendId===id)).filter(b=>b&&b.status==="active");
-  if(!targets.length)return alert("ไม่พบรายการจองที่ต้องการแก้ไข กรุณาเปิดรายการใหม่อีกครั้ง");
-  if(targets.every(b=>b.start_time===st&&b.end_time===et)){closeEditTimeModal();return}
-
-  const btn=document.getElementById("edit-time-submit");
-  btn.disabled=true;btn.textContent="กำลังตรวจสอบ...";
-  try{
-    await updateBookingTimesAtomic(targets,st,et,isAdmin);
-    closeEditTimeModal();
-    alert(`✅ แก้ไขเวลาประชุมเรียบร้อยแล้ว\nเวลาใหม่ ${st}–${et} น.${targets.length>1?`\nอัปเดตทั้งหมด ${targets.length} วัน`:""}`);
-  }catch(error){
-    console.error(error);
-    const msg=String(error.message||error);
-    if(msg.includes("ROOM_CONFLICT|"))alert(`❌ เวลานี้ชนกับการจองอื่นในวันที่ ${msg.split("|")[1]}\nกรุณาเลือกเวลาใหม่`);
-    else if(msg.includes("INVENTORY_CONFLICT|")){const p=msg.split("|");alert(`❌ อุปกรณ์ "${p[2]}" ไม่เพียงพอในวันที่ ${p[1]} สำหรับเวลาใหม่`)}
-    else alert("❌ แก้ไขเวลาไม่สำเร็จ: "+msg);
-  }finally{
-    btn.disabled=false;btn.textContent="💾 บันทึกเวลาใหม่";
-  }
-});
-
-async function cancelBooking(id){const rec=allBookings.find(b=>b.__backendId===id);if(!rec||rec.status!=="active")return;let privateData=null;if(!isAdmin){const pin=prompt("🔐 กรุณากรอก PIN 4 หลักที่ใช้ตอนจอง เพื่อยกเลิกการจอง:");if(pin===null)return;if(!/^\d{4}$/.test(pin.trim()))return alert("❌ PIN ต้องเป็นตัวเลข 4 หลัก");try{privateData=await getPrivateBooking(id)}catch(err){console.error("PIN verification read failed",err);return alert("❌ ไม่สามารถตรวจสอบ PIN ของรายการนี้ได้ กรุณาตรวจสอบสิทธิ์ Firestore หรือ ติดต่อผู้ดูแลระบบ")}const hashed=await hashPin(pin.trim(),rec.group_id);if(!privateData||hashed!==privateData.pin_hash)return alert("❌ PIN ไม่ถูกต้อง")}else privateData=adminPrivateMap[id]||null;let targets=[rec];if(rec.group_size>1){const group=allBookings.filter(b=>b.status==="active"&&b.group_id===rec.group_id),choice=prompt(`รายการนี้เป็นการจองต่อเนื่อง ${rec.group_size} วัน\nพิมพ์ 1 = ยกเลิกเฉพาะวันที่ ${rec.date}\nพิมพ์ 2 = ยกเลิกทั้งชุด`);if(choice===null)return;if(choice.trim()==="2")targets=group;else if(choice.trim()!=="1")return alert("กรุณาพิมพ์ 1 หรือ 2")}if(!confirm(`ยืนยันยกเลิก ${targets.length} รายการใช่หรือไม่?`))return;try{await cancelBookingsAtomic(targets,isAdmin);const dates=targets.map(b=>b.date).sort();notifyAdminEmail({event_type:"booking_cancelled",event_id:`cancel_${rec.group_id}_${Date.now()}`,room:rec.room_name,dates,start_time:rec.start_time,end_time:rec.end_time,booker_name:privateData?.booker_name||"ผู้จอง",phone:privateData?.phone||"",purpose:rec.purpose,equipment:rec.equipment||"",cancelled_by:isAdmin?"ผู้ดูแลระบบ":"ผู้จอง",booked_at_iso:rec.legacy_import?"":timestampIso(rec.created_at)});alert("✅ ยกเลิกการจองเรียบร้อยแล้ว")}catch(err){console.error(err);alert("❌ ยกเลิกไม่สำเร็จ: "+(err.message||err))}}
-async function cancelBookingsAtomic(targets,byAdmin){const ids=new Set(targets.map(b=>b.__backendId)),roomIds=[...new Set(targets.map(b=>b.room_lock_id).filter(Boolean))],invIds=[...new Set(targets.flatMap(b=>b.inventory_lock_ids||[]))];await firestoreDb.runTransaction(async tx=>{const roomRefs=roomIds.map(id=>firestoreDb.collection("roomLocks_v2").doc(id)),invRefs=invIds.map(id=>firestoreDb.collection("inventoryLocks_v2").doc(id)),roomSnaps=await Promise.all(roomRefs.map(r=>tx.get(r))),invSnaps=await Promise.all(invRefs.map(r=>tx.get(r)));roomSnaps.forEach((s,i)=>{if(!s.exists)return;const d=s.data(),reservations=(d.reservations||[]).filter(r=>!ids.has(r.booking_id));tx.set(roomRefs[i],{...d,reservations,updated_at:firebase.firestore.FieldValue.serverTimestamp()})});invSnaps.forEach((s,i)=>{if(!s.exists)return;const d=s.data(),reservations=(d.reservations||[]).filter(r=>!ids.has(r.booking_id));tx.set(invRefs[i],{...d,reservations,updated_at:firebase.firestore.FieldValue.serverTimestamp()})});targets.forEach(b=>tx.update(firestoreDb.collection("bookings_v2").doc(b.__backendId),{status:"cancelled",cancelled_at:firebase.firestore.FieldValue.serverTimestamp(),admin_seen:byAdmin?true:false}))})}
-
-function renderAdminNotifications(){if(!isAdmin)return;const list=document.getElementById("admin-notification-list"),empty=document.getElementById("admin-notification-empty"),badge=document.getElementById("admin-unread-badge"),unread=allBookings.filter(b=>b.admin_seen!==true).sort((a,b)=>timestampMs(b.created_at)-timestampMs(a.created_at)||sortBookings(b,a));badge.textContent=unread.length;badge.classList.toggle("hidden",!unread.length);if(!unread.length){list.innerHTML="";empty.classList.remove("hidden");return}empty.classList.add("hidden");list.innerHTML=unread.map(b=>{const p=adminPrivateMap[b.__backendId]||{};return `<div class="border ${b.status==="cancelled"?"border-red-200 bg-red-50":b.last_event==="edited"?"border-blue-200 bg-blue-50":"border-amber-200 bg-amber-50"} rounded-xl p-3 flex flex-col md:flex-row md:justify-between gap-3"><div class="text-sm"><div class="font-bold">${b.status==="cancelled"?"❌ มีการยกเลิก":b.last_event==="edited"?"✏️ มีการแก้ไขเวลา":"🆕 มีการจองใหม่"}</div><div>${esc(b.room_name)} | ${esc(b.date)} | ${esc(b.start_time)}–${esc(b.end_time)}</div><div class="text-xs mt-1">👤 ${esc(p.booker_name||"กำลังโหลด...")} ${p.phone?`| 📞 ${esc(p.phone)}`:""}</div><div class="text-xs text-gray-600">📝 ${esc(b.purpose)}</div><div class="text-[11px] text-slate-500 mt-1">🕘 จองเมื่อ: ${esc(formatBookingCreatedAt(b.created_at,b.legacy_import))}</div></div><button onclick="markAdminSeen('${b.__backendId}')" class="self-start bg-white border px-3 py-2 rounded-lg text-xs font-semibold">✓ รับทราบ</button></div>`}).join("")}
+function renderAdminNotifications(){if(!isAdmin)return;const list=document.getElementById("admin-notification-list"),empty=document.getElementById("admin-notification-empty"),badge=document.getElementById("admin-unread-badge"),unread=allBookings.filter(b=>b.admin_seen!==true).sort((a,b)=>timestampMs(b.created_at)-timestampMs(a.created_at)||sortBookings(b,a));badge.textContent=unread.length;badge.classList.toggle("hidden",!unread.length);if(!unread.length){list.innerHTML="";empty.classList.remove("hidden");return}empty.classList.add("hidden");list.innerHTML=unread.map(b=>{const p=adminPrivateMap[b.__backendId]||{},latest=eventForBooking(b,b.last_change_id);return `<div class="border ${b.status==="cancelled"?"border-red-200 bg-red-50":b.last_event==="edited"?"border-blue-200 bg-blue-50":"border-amber-200 bg-amber-50"} rounded-xl p-3 flex flex-col md:flex-row md:justify-between gap-3"><div class="text-sm"><div class="font-bold">${b.status==="cancelled"?"❌ มีการยกเลิก":b.last_event==="edited"?"✏️ มีการแก้ไขการจอง":"🆕 มีการจองใหม่"}</div><div>${esc(b.room_name)} | ${esc(b.date)} | ${esc(b.start_time)}–${esc(b.end_time)}</div><div class="text-xs mt-1">👤 ${esc(p.booker_name||"กำลังโหลด...")} ${p.phone?`| 📞 ${esc(p.phone)}`:""}</div><div class="text-xs text-gray-600">📝 ${esc(b.purpose)}</div>${latest?`<div class="mt-2 text-xs break-words"><div>เดิม: ${esc(stateLabel(latest.before))}</div><div>ใหม่: ${esc(stateLabel(latest.after))}</div><div>เหตุผล: ${esc(latest.reason)}</div><div>ผู้ดำเนินการ: ${latest.actor_role==="admin"?"แอดมิน":"ผู้จอง"} • ${esc(formatBookingCreatedAt(latest.at))}</div></div>`:""}<div class="text-[11px] text-slate-500 mt-1">🕘 จองเมื่อ: ${esc(formatBookingCreatedAt(b.created_at,b.legacy_import))}</div></div><button onclick="markAdminSeen('${b.__backendId}')" class="self-start bg-white border px-3 py-2 rounded-lg text-xs font-semibold">✓ รับทราบ</button></div>`}).join("")}
 async function markAdminSeen(id){if(isAdmin)await firestoreDb.collection("bookings_v2").doc(id).update({admin_seen:true})}
 async function markAllAdminSeen(){if(!isAdmin)return;const unread=allBookings.filter(b=>b.admin_seen!==true);if(!unread.length)return;const batch=firestoreDb.batch();unread.forEach(b=>batch.update(firestoreDb.collection("bookings_v2").doc(b.__backendId),{admin_seen:true}));await batch.commit()}
 
@@ -541,7 +491,7 @@ function renderImagePreview(){
 }
 async function generateBookingImage(){if(!isAdmin)return;renderImagePreview();try{const card=document.getElementById("image-card"),ds=document.getElementById("image-date").value,canvas=await html2canvas(card,{scale:2,backgroundColor:"#fff",useCORS:true}),a=document.createElement("a");a.download=`ตารางการใช้ห้องประชุม_${ds}.png`;a.href=canvas.toDataURL("image/png");a.click()}catch(err){console.error(err);alert("สร้างภาพไม่สำเร็จ กรุณาลองใหม่")}}
 
-function refreshAll(){renderCalendar();if(isDateDetailOpen())renderDateDetail();if(!document.getElementById("page-stats").classList.contains("hidden"))renderStats();if(isAdmin){renderAdminNotifications();renderImagePreview()}if(typeof lucide!=="undefined")lucide.createIcons()}
+function refreshAll(){if(maintenance&&!maintenanceBusy)renderEditAvailability();if(!document.getElementById("today-summary-modal").classList.contains("hidden"))renderTodaySummary();renderCalendar();if(isDateDetailOpen())renderDateDetail();if(!document.getElementById("page-stats").classList.contains("hidden"))renderStats();if(isAdmin){renderAdminNotifications();renderImagePreview();renderChangeHistory()}if(typeof lucide!=="undefined")lucide.createIcons()}
 </script>
 </body>
 </html>
